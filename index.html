@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login / Register</title><link rel="stylesheet" href="style.css"><script src="app.js"></script></head><body>
+<main><div class="card auth"><div class="tabs"><button id="t1" class="on" onclick="tab(1)">Login</button><button id="t2" onclick="tab(2)">Register</button></div><br>
+<div id="m" class="msg"></div>
+<form id="login" onsubmit="return doLogin()"><label>Login as</label><select id="role"><option value="patient">Patient</option><option value="doctor">Doctor</option><option value="admin">Admin</option></select>
+<label>Email</label><input id="le" type="email" required><label>Password</label><input id="lp" type="password" required><button>Login</button>
+<p class="muted"><br>Demo: patient@clinic.com / doctor@clinic.com / admin@clinic.com — password 123456</p></form>
+<form id="reg" style="display:none" onsubmit="return doReg()"><label>Full Name</label><input id="rn" required><label>Email</label><input id="re" type="email" required><label>Phone</label><input id="rph" pattern="[0-9]{11}" title="11 digits" required>
+<div class="row"><div><label>Date of Birth</label><input id="rd" type="date" required></div><div><label>Gender</label><select id="rg"><option>Male</option><option>Female</option></select></div></div>
+<label>Password</label><input id="rp" type="password" minlength="6" required><button>Create Account</button></form></div></main>
+<script>layout();
+function tab(n){login.style.display=n==1?'':'none';reg.style.display=n==2?'':'none';t1.className=n==1?'on':'';t2.className=n==2?'on':''}
+function doLogin(){const r=role.value,list=DB.get(r==='patient'?'patients':r==='doctor'?'doctors':'admins');
+ const u=list.find(x=>x.email===le.value.trim()&&x.password===lp.value);
+ if(!u){msg('m','Invalid email or password');return false}if(u.active===false){msg('m','Account is deactivated');return false}
+ DB.set('session',{id:u.id,name:u.name,role:r});location=r==='patient'?'doctors.html':r==='doctor'?'doctor.html':'admin.html';return false}
+function doReg(){const ps=DB.get('patients');if(ps.some(p=>p.email===re.value.trim())){msg('m','Email already registered');return false}
+ ps.push({id:nextId(ps),name:rn.value,email:re.value.trim(),phone:rph.value,dob:rd.value,gender:rg.value,password:rp.value,active:true});DB.set('patients',ps);
+ msg('m','Account created! You can login now.',1);tab(1);return false}
+</script></body></html>

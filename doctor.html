@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doctor Dashboard</title><link rel="stylesheet" href="style.css"><script src="app.js"></script></head><body>
+<main><div class="card"><h2>Daily Schedule</h2><input type="date" id="dt" onchange="sched()" style="max-width:220px"><div id="sc"></div></div>
+<div class="card"><h2>Working Hours</h2><div id="m" class="msg"></div><div id="wh"></div><br>
+<div class="row"><div><label>Day</label><select id="day"></select></div><div><label>Start</label><input type="time" id="st" value="09:00"></div><div><label>End</label><input type="time" id="en" value="13:00"></div><div><label>Slot (min)</label><select id="sl"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div></div>
+<button onclick="save()">Add / Update Day</button></div></main>
+<script>const u=guard('doctor');layout();dt.value=today();day.innerHTML=DAYS.map(d=>`<option>${d}</option>`).join('');
+const me=()=>DB.get('doctors').find(d=>d.id===u.id);
+function sched(){const ps=DB.get('patients');const as=DB.get('appointments').filter(a=>a.doctorId===u.id&&a.date===dt.value).sort((a,b)=>a.time.localeCompare(b.time));
+ sc.innerHTML=as.length?'<table><tr><th>Time</th><th>Patient</th><th>Phone</th><th>Status</th></tr>'+as.map(a=>{const p=ps.find(x=>x.id===a.patientId)||{};return `<tr><td>${a.time}</td><td>${p.name}</td><td>${p.phone}</td><td><span class="badge ${a.status}">${a.status}</span></td></tr>`}).join('')+'</table>':'<p class="muted"><br>No appointments on this day.</p>'}
+function hours(){const d=me();sl.value=d.slot;wh.innerHTML='<table><tr><th>Day</th><th>Start</th><th>End</th><th></th></tr>'+d.hours.map((h,i)=>`<tr><td>${h.day}</td><td>${h.start}</td><td>${h.end}</td><td><button class="red" onclick="del(${i})">Remove</button></td></tr>`).join('')+`</table><p class="muted">Slot duration: ${d.slot} min</p>`}
+function upd(f){const ds=DB.get('doctors');f(ds.find(d=>d.id===u.id));DB.set('doctors',ds);hours()}
+function save(){if(en.value<=st.value){msg('m','End time must be after start time.');return}
+ upd(d=>{d.slot=+sl.value;const h=d.hours.find(x=>x.day===day.value);if(h){h.start=st.value;h.end=en.value}else d.hours.push({day:day.value,start:st.value,end:en.value})});msg('m','Working hours saved.',1)}
+function del(i){upd(d=>d.hours.splice(i,1))}
+sched();hours();</script></body></html>

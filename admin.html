@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Dashboard</title><link rel="stylesheet" href="style.css"><script src="app.js"></script></head><body>
+<main><div class="grid" id="stbox"></div><div class="card"><div class="tabs"><button id="b1" class="on" onclick="tab(1)">Doctors</button><button id="b2" onclick="tab(2)">Patients</button><button id="b3" onclick="tab(3)">Appointments</button></div><br>
+<input id="q" placeholder="Search..." oninput="render()"><div id="m" class="msg"></div><div id="form"></div><div id="tb"></div></div></main>
+<script>const u=guard('admin');layout();let cur=1,editId=0;
+function tab(n){cur=n;editId=0;[b1,b2,b3].forEach((b,i)=>b.className=i+1==n?'on':'');render()}
+function stats(){const as=DB.get('appointments');const S=[['Doctors',DB.get('doctors').length],['Patients',DB.get('patients').length],['Booked',as.filter(a=>a.status==='Booked').length],['Cancelled',as.filter(a=>a.status==='Cancelled').length]];
+ stbox.innerHTML=S.map(s=>`<div class="card"><p class="muted">${s[0]}</p><h2>${s[1]}</h2></div>`).join('')}
+const k=v=>String(v).toLowerCase().includes(q.value.toLowerCase());
+function render(){stats();form.innerHTML='';
+ if(cur==1){const d=DB.get('doctors').find(x=>x.id===editId)||{};
+  form.innerHTML=`<h3>${editId?'Edit':'Add'} Doctor</h3><div class="row"><input id="fn" placeholder="Name" value="${d.name||''}"><input id="fe" placeholder="Email" value="${d.email||''}"><select id="fs">${DB.get('specialties').map(s=>`<option ${s===d.specialty?'selected':''}>${s}</option>`).join('')}</select><input id="fx" type="number" placeholder="Years" value="${d.exp||''}"><input id="ff" type="number" placeholder="Fee" value="${d.fee||''}"></div><button onclick="saveDoc()">${editId?'Update':'Add Doctor'}</button><br><br>`;
+  const ds=DB.get('doctors').filter(d=>k(d.name+d.specialty));
+  tb.innerHTML='<table><tr><th>Name</th><th>Specialty</th><th>Email</th><th>Status</th><th>Actions</th></tr>'+ds.map(d=>`<tr><td>${d.name}</td><td>${d.specialty}</td><td>${d.email}</td><td>${d.active?'Active':'Inactive'}</td><td><button class="gray" onclick="editId=${d.id};render()">Edit</button> <button class="gray" onclick="toggle('doctors',${d.id})">${d.active?'Deactivate':'Activate'}</button> <button class="red" onclick="delDoc(${d.id})">Delete</button></td></tr>`).join('')+'</table>'}
+ else if(cur==2){const ps=DB.get('patients').filter(p=>k(p.name+p.email+p.phone));
+  tb.innerHTML='<table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Gender</th><th>Status</th><th>Actions</th></tr>'+ps.map(p=>`<tr><td>${p.name}</td><td>${p.email}</td><td>${p.phone}</td><td>${p.gender}</td><td>${p.active?'Active':'Inactive'}</td><td><button class="gray" onclick="editP(${p.id})">Edit</button> <button class="gray" onclick="toggle('patients',${p.id})">${p.active?'Deactivate':'Activate'}</button></td></tr>`).join('')+'</table>'}
+ else{const ds=DB.get('doctors'),ps=DB.get('patients');const as=DB.get('appointments').map(a=>({...a,d:ds.find(x=>x.id===a.doctorId).name,p:(ps.find(x=>x.id===a.patientId)||{}).name})).filter(a=>k(a.d+a.p+a.date+a.status));
+  tb.innerHTML=as.length?'<table><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr>'+as.map(a=>`<tr><td>${a.id}</td><td>${a.p}</td><td>${a.d}</td><td>${a.date}</td><td>${a.time}</td><td><select onchange="setSt(${a.id},this.value)">${['Booked','Completed','Cancelled'].map(s=>`<option ${s===a.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')+'</table>':'<p class="muted">No appointment records.</p>'}}
+function saveDoc(){if(!fn.value||!fe.value){msg('m','Name and email are required.');return}const ds=DB.get('doctors');
+ if(editId){Object.assign(ds.find(x=>x.id===editId),{name:fn.value,email:fe.value,specialty:fs.value,exp:+fx.value,fee:+ff.value})}
+ else ds.push({id:nextId(ds),name:fn.value,email:fe.value,password:'123456',specialty:fs.value,exp:+fx.value,fee:+ff.value,bio:'',active:true,hours:[],slot:30});
+ DB.set('doctors',ds);msg('m',editId?'Doctor updated.':'Doctor added (default password 123456).',1);editId=0;render()}
+function delDoc(id){if(DB.get('appointments').some(a=>a.doctorId===id&&a.status==='Booked')){msg('m','Doctor has booked appointments; deactivate instead.');return}if(!confirm('Delete doctor?'))return;DB.set('doctors',DB.get('doctors').filter(d=>d.id!==id));render()}
+function toggle(t,id){const l=DB.get(t);const x=l.find(y=>y.id===id);x.active=!x.active;DB.set(t,l);render()}
+function editP(id){const ps=DB.get('patients'),p=ps.find(x=>x.id===id);const n=prompt('Name',p.name);if(n===null)return;const ph=prompt('Phone',p.phone);if(ph===null)return;p.name=n;p.phone=ph;DB.set('patients',ps);render()}
+function setSt(id,s){const as=DB.get('appointments');as.find(a=>a.id===id).status=s;DB.set('appointments',as);msg('m','Appointment status updated.',1);stats()}
+render();</script></body></html>

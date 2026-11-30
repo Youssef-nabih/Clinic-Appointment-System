@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Appointments</title><link rel="stylesheet" href="style.css"><script src="app.js"></script></head><body>
+<main><div class="card"><h2>My Appointments</h2><div class="tabs"><button id="t1" class="on" onclick="tab(1)">Upcoming</button><button id="t2" onclick="tab(2)">History</button></div><br><div id="m" class="msg"></div><div id="tb"></div></div></main>
+<script>const u=guard('patient');layout();let cur=1;
+function tab(n){cur=n;t1.className=n==1?'on':'';t2.className=n==2?'on':'';render()}
+function render(){const docs=DB.get('doctors'),now=new Date();
+ const as=DB.get('appointments').filter(a=>a.patientId===u.id).map(a=>{if(a.status==='Booked'&&new Date(a.date+'T'+a.time)<now)a.status='Completed';return a}).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const list=as.filter(a=>cur==1?a.status==='Booked':a.status!=='Booked');
+ tb.innerHTML=list.length?`<table><tr><th>Doctor</th><th>Specialty</th><th>Date</th><th>Time</th><th>Status</th>${cur==1?'<th>Actions</th>':''}</tr>`+list.map(a=>{const d=docs.find(x=>x.id===a.doctorId);
+ return `<tr><td>${d.name}</td><td>${d.specialty}</td><td>${a.date}</td><td>${a.time}</td><td><span class="badge ${a.status}">${a.status}</span></td>${cur==1?`<td><button class="gray" onclick="resch(${a.id})">Reschedule</button> <button class="red" onclick="cancelA(${a.id})">Cancel</button></td>`:''}</tr>`}).join('')+'</table>':'<p class="muted">No appointments.</p>'}
+function cancelA(id){const as=DB.get('appointments'),a=as.find(x=>x.id===id);if(!canChange(a)){msg('m','Cannot cancel less than 2 hours before the appointment (BR05).');return}
+ if(!confirm('Cancel this appointment?'))return;a.status='Cancelled';DB.set('appointments',as);msg('m','Appointment cancelled.',1);render()}
+function resch(id){const a=DB.get('appointments').find(x=>x.id===id);if(!canChange(a)){msg('m','Cannot reschedule less than 2 hours before the appointment (BR05).');return}location=`booking.html?id=${a.doctorId}&reschedule=${id}`}
+render();</script></body></html>
