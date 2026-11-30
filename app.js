@@ -8,7 +8,7 @@ DB.set('doctors',[
 {id:3,name:'Dr. Omar Khaled',email:'omar@clinic.com',password:'123456',specialty:'Pediatrics',exp:10,fee:350,bio:'Children health and vaccinations.',active:true,hours:[{day:'Sat',start:'09:00',end:'13:00'},{day:'Mon',start:'09:00',end:'13:00'},{day:'Wed',start:'09:00',end:'13:00'}],slot:30},
 {id:4,name:'Dr. Sara Youssef',email:'sara@clinic.com',password:'123456',specialty:'Orthopedics',exp:15,fee:450,bio:'Bones, joints and sports injuries.',active:true,hours:[{day:'Sun',start:'17:00',end:'21:00'},{day:'Tue',start:'17:00',end:'21:00'}],slot:30},
 {id:5,name:'Dr. Karim Adel',email:'karim@clinic.com',password:'123456',specialty:'Dentistry',exp:6,fee:250,bio:'General and cosmetic dentistry.',active:true,hours:[{day:'Sat',start:'14:00',end:'20:00'},{day:'Thu',start:'14:00',end:'20:00'}],slot:30}]);
-DB.set('patients',[{id:1,name:'Youssef Mahmoud',email:'patient@clinic.com',password:'123456',phone:'01000000000',dob:'2000-01-01',gender:'Male',active:true}]);
+DB.set('patients',[{id:1,name:'Youssef Nabih',email:'patient@clinic.com',password:'123456',phone:'01153803707',dob:'2005-19-10',gender:'Male',active:true}]);
 DB.set('admins',[{id:1,name:'Admin',email:'admin@clinic.com',password:'123456'}]);
 DB.set('appointments',[]);DB.set('seeded',true);}
 seed();
