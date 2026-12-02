@@ -1,12 +1,14 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doctor Profile & Booking</title><link rel="stylesheet" href="style.css"><script src="app.js"></script></head><body>
-<main><div class="card" id="prof"></div><div class="card"><h2 id="bt">Book an Appointment</h2><label>Choose date</label><input type="date" id="dt" onchange="load()">
+<main><div class="card" id="prof"></div><div class="card"><h2 id="bt">Book an Appointment</h2><label>Available days</label><div class="slots" id="days"></div><label>Or choose another date</label><input type="date" id="dt" onchange="load()"><h3 id="dlabel"></h3>
 <div class="slots" id="slots"></div><div id="m" class="msg"></div><br><button onclick="book()">Confirm Booking</button></div></main>
 <script>layout();const P=new URLSearchParams(location.search),id=+P.get('id'),resId=+P.get('reschedule')||0;
 const d=DB.get('doctors').find(x=>x.id===id);let sel=null;
 if(!d)document.querySelector('main').innerHTML='<div class="card">Doctor not found.</div>';else{
 prof.innerHTML=`<h2>${d.name}</h2><p><span class="badge">${d.specialty}</span></p><br><p>${d.bio}</p><br><p><b>Experience:</b> ${d.exp} years &nbsp; <b>Fee:</b> ${d.fee} EGP</p><p><b>Working hours:</b> ${d.hours.map(h=>h.day+' '+h.start+'-'+h.end).join(' | ')}</p>`;
-dt.min=today();dt.value=today();if(resId)bt.textContent='Reschedule Appointment';load()}
-function load(){sel=null;const s=freeSlots(id,dt.value,resId);slots.innerHTML=s.length?s.map(t=>`<button onclick="pick(this,'${t}')">${t}</button>`).join(''):'<p class="muted">No available slots on this date. Please choose another date.</p>'}
+dt.min=today();if(resId)bt.textContent='Reschedule Appointment';const av=availableDates(id,14,resId);
+ days.innerHTML=av.length?av.map(x=>{const w=new Date(x+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});return `<button onclick="dt.value='${x}';load()">${w}</button>`}).join(''):'<p class="muted">No available days in the next 30 days.</p>';
+ dt.value=av[0]||today();load()}
+function load(){sel=null;document.querySelectorAll('#days button').forEach(x=>x.classList.toggle('sel',x.getAttribute('onclick').includes(dt.value)));dlabel.textContent='Slots on '+dt.value;const s=freeSlots(id,dt.value,resId);slots.innerHTML=s.length?s.map(t=>`<button onclick="pick(this,'${t}')">${t}</button>`).join(''):'<p class="muted">The doctor does not work on this day or it is fully booked. Choose one of the available days above.</p>'}
 function pick(b,t){document.querySelectorAll('.slots button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=t}
 function book(){const u=user();if(!u||u.role!=='patient'){msg('m','Please login as a patient first (BR01).');return}
  if(!sel){msg('m','Please select a time slot.');return}
@@ -15,5 +17,5 @@ function book(){const u=user();if(!u||u.role!=='patient'){msg('m','Please login 
  if(mine.some(a=>a.doctorId===id&&a.date===dt.value)){msg('m','You already have an appointment with this doctor on this day (BR04).');return}
  if(!resId&&mine.length>=3){msg('m','You cannot have more than 3 upcoming appointments (BR06).');return}
  if(resId){const a=as.find(x=>x.id===resId);a.date=dt.value;a.time=sel}else as.push({id:nextId(as),patientId:u.id,doctorId:id,date:dt.value,time:sel,status:'Booked'});
- DB.set('appointments',as);msg('m',(resId?'Appointment rescheduled':'Appointment booked')+` successfully: ${dt.value} at ${sel}`,1);load()}
+ DB.set('appointments',as);days.innerHTML=days.innerHTML;msg('m',(resId?'Appointment rescheduled':'Appointment booked')+` successfully: ${dt.value} at ${sel}`,1);load()}
 </script></body></html>

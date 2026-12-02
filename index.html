@@ -3,6 +3,7 @@
 <div id="m" class="msg"></div>
 <form id="login" onsubmit="return doLogin()"><label>Login as</label><select id="role"><option value="patient">Patient</option><option value="doctor">Doctor</option><option value="admin">Admin</option></select>
 <label>Email</label><input id="le" type="email" required><label>Password</label><input id="lp" type="password" required><button>Login</button>
+<p><a href="forgot-password.html">Forgot password?</a></p>
 <p class="muted"><br>Demo: patient@clinic.com / doctor@clinic.com / admin@clinic.com — password 123456</p></form>
 <form id="reg" style="display:none" onsubmit="return doReg()"><label>Full Name</label><input id="rn" required><label>Email</label><input id="re" type="email" required><label>Phone</label><input id="rph" pattern="[0-9]{11}" title="11 digits" required>
 <div class="row"><div><label>Date of Birth</label><input id="rd" type="date" required></div><div><label>Gender</label><select id="rg"><option>Male</option><option>Female</option></select></div></div>

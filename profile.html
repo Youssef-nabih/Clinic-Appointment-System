@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Profile</title><link rel="stylesheet" href="style.css"><script src="app.js"></script></head><body>
+<main><div class="profile-page">
+<section class="card profile-summary"><div class="profile-avatar" id="avatar">U</div><div><h2 id="profileTitle">My Profile</h2><p id="roleName"></p></div></section>
+<section class="card profile-details"><h3>Personal information</h3><p class="muted">Keep your account details up to date.</p><div id="m" class="msg"></div>
+<form id="profileForm" class="profile-form">
+<div class="row"><div><label for="name">Full name</label><input id="name" required></div><div><label for="email">Email</label><input id="email" type="email" required></div></div>
+<div id="roleFields"></div>
+<button type="submit">Save changes</button>
+</form></section></div></main>
+<script>
+const current=user();
+if(!current){location='index.html'}else{
+ layout();
+ const roleName=document.getElementById('roleName');
+ const roleFields=document.getElementById('roleFields');
+ const profileForm=document.getElementById('profileForm');
+ const accountKey=current.role==='patient'?'patients':current.role==='doctor'?'doctors':'admins';
+ const accounts=DB.get(accountKey)||[];
+ const profile=accounts.find(item=>item.id===current.id);
+ if(!profile){msg('m','Account not found. Please log in again.');profileForm.style.display='none'}
+ else{
+  const displayName=current.role.charAt(0).toUpperCase()+current.role.slice(1);
+  roleName.textContent=displayName+' account';
+  document.getElementById('avatar').textContent=(profile.name||'U').trim().charAt(0).toUpperCase();
+  document.getElementById('profileTitle').textContent=profile.name||'My Profile';
+  document.getElementById('name').value=profile.name||'';
+  document.getElementById('email').value=profile.email||'';
+  if(current.role==='patient'){
+   roleFields.innerHTML='<div class="row"><div><label for="phone">Phone</label><input id="phone" type="tel" pattern="[0-9]{11}" title="Enter 11 digits"></div><div><label for="dob">Date of birth</label><input id="dob" type="date"></div></div><label for="gender">Gender</label><select id="gender"><option>Male</option><option>Female</option></select>';
+   document.getElementById('phone').value=profile.phone||'';
+   document.getElementById('dob').value=profile.dob||'';
+   document.getElementById('gender').value=profile.gender||'Male';
+  }else if(current.role==='doctor'){
+   roleFields.innerHTML='<div class="row"><div><label for="specialty">Specialty</label><select id="specialty"></select></div></div><label for="bio">About</label><textarea id="bio" rows="4"></textarea>';
+   const specialty=document.getElementById('specialty');
+   specialty.innerHTML=(DB.get('specialties')||[]).map(item=>`<option>${item}</option>`).join('');
+   specialty.value=profile.specialty||'';
+   document.getElementById('bio').value=profile.bio||'';
+  }
+  profileForm.addEventListener('submit',function(e){
+   e.preventDefault();
+   const name=document.getElementById('name').value.trim();
+   const emailValue=document.getElementById('email').value.trim();
+   const duplicate=accounts.some(item=>item.id!==profile.id&&item.email.toLowerCase()===emailValue.toLowerCase());
+   if(duplicate){msg('m','Another account already uses this email.');return}
+   profile.name=name;
+   profile.email=emailValue;
+   if(current.role==='patient'){
+    profile.phone=document.getElementById('phone').value.trim();
+    profile.dob=document.getElementById('dob').value;
+    profile.gender=document.getElementById('gender').value;
+   }else if(current.role==='doctor'){
+    profile.specialty=document.getElementById('specialty').value;
+    profile.bio=document.getElementById('bio').value.trim();
+   }
+   DB.set(accountKey,accounts);
+   current.name=name;
+   DB.set('session',current);
+   document.getElementById('profileTitle').textContent=name;
+   document.getElementById('avatar').textContent=name.trim().charAt(0).toUpperCase();
+   msg('m','Profile updated.',true);
+  });
+ }
+}
+</script></body></html>
